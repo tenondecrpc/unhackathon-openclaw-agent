@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getMetrics } from '../../../agent/src/db/detections.js';
+import { getMetrics } from '../db/detections.js';
 
 export const metricsRouter = Router();
 

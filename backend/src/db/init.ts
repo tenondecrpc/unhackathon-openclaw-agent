@@ -2,12 +2,20 @@ import pg from 'pg';
 
 const { Pool } = pg;
 
-export const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-});
+let pool: pg.Pool;
+
+export function getPool() {
+    if (!pool) {
+        pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+        });
+    }
+    return pool;
+}
 
 export async function initDatabase() {
-    const client = await pool.connect();
+    const poolInstance = getPool();
+    const client = await poolInstance.connect();
 
     try {
         await client.query(`

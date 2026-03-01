@@ -8,3 +8,5 @@ dist/
 
 # Database
 postgres_data/
+
+docs

@@ -7,7 +7,7 @@ Agente OpenClaw para análisis automático de seguridad en Pull Requests de GitH
 - Node.js + TypeScript
 - Express
 - OpenRouter (Claude 3.5 Sonnet)
-- Composio (GitHub integration)
+- Octokit (GitHub API oficial)
 - PostgreSQL
 
 ## Variables de Entorno
@@ -17,29 +17,33 @@ Copiar `.env.example` a `.env` y configurar:
 ```bash
 # Obligatorias
 OPENROUTER_API_KEY=sk-or-v1-xxxxx
-COMPOSIO_API_KEY=xxxxx
-DATABASE_URL=postgresql://user:pass@localhost:5432/devsecops
+GITHUB_TOKEN=ghp_xxxxx
+DATABASE_URL=postgresql://user:pass@postgres:5432/devsecops
 
 # Configuración
 PORT=8000
 FRONTEND_URL=http://localhost:3000
 NODE_ENV=development
-
-# Opcionales (para webhooks de GitHub)
-GITHUB_APP_ID=123456
-GITHUB_PRIVATE_KEY_PATH=./github-app-key.pem
-GITHUB_WEBHOOK_SECRET=tu_secret
 ```
+
+Para obtener un GitHub Token:
+1. Ve a GitHub Settings > Developer settings > Personal access tokens > Tokens (classic)
+2. Genera un nuevo token con permisos: `repo`, `write:discussion`
+3. Copia el token y úsalo como `GITHUB_TOKEN`
 
 ## Instalación
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 ```
 
 ## Desarrollo
 
 ```bash
+# Con Docker Compose (recomendado)
+docker-compose up
+
+# O manualmente
 npm run dev
 ```
 
@@ -48,6 +52,16 @@ npm run dev
 ```bash
 npm run build
 npm start
+```
+
+## Docker
+
+```bash
+# Build
+docker build -t devsecops-backend .
+
+# Run
+docker run -p 8000:8000 --env-file .env devsecops-backend
 ```
 
 ## Endpoints
@@ -59,7 +73,10 @@ npm start
 ## Base de Datos
 
 ```bash
-# Con Docker
+# Con Docker Compose (incluido)
+docker-compose up postgres
+
+# O manualmente
 docker run -d \
   -e POSTGRES_DB=devsecops \
   -e POSTGRES_USER=user \
@@ -69,3 +86,10 @@ docker run -d \
 ```
 
 La base de datos se inicializa automáticamente al arrancar el servidor.
+
+## Notas
+
+- Usa `--legacy-peer-deps` al instalar dependencias debido a conflictos de versiones de zod
+- El análisis de PRs obtiene los archivos reales del PR usando la API de GitHub
+- Requiere un GitHub Token con permisos de `repo` para leer PRs y comentar
+- Los comentarios se publican automáticamente cuando se detectan issues críticos/altos

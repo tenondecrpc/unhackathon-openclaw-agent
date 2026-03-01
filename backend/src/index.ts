@@ -1,8 +1,8 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import { webhookRouter } from '../../agent/src/routes/webhook.js';
-import { metricsRouter } from '../../agent/src/routes/metrics.js';
-import { initDatabase } from '../../agent/src/db/init.js';
+import { webhookRouter } from './routes/webhook.js';
+import { metricsRouter } from './routes/metrics.js';
+import { initDatabase } from './db/init.js';
 
 dotenv.config();
 
